@@ -21,7 +21,9 @@ from sqlalchemy import String as S
 from sqlalchemy.dialects.postgresql import JSONB
 
 ROOT = Path(__file__).resolve().parent
-load_dotenv(ROOT / ".env")
+hosted = bool(os.getenv("K_SERVICE")) or os.getenv("LYOR_HOSTED") == "true"
+if not hosted:
+    load_dotenv(ROOT / ".env")
 url = os.getenv("DATABASE_URL", "sqlite:///lyor.db").replace(
     "postgresql://", "postgresql+psycopg://", 1
 )
@@ -29,7 +31,14 @@ engine = create_engine(
     url,
     pool_pre_ping=True,
     hide_parameters=True,
-    connect_args={"sslmode": "require"} if url.startswith("postgresql") else {},
+    connect_args={"sslmode": "require", "connect_timeout": 10}
+    if url.startswith("postgresql")
+    else {},
+    **(
+        {"pool_size": 4, "max_overflow": 2, "pool_timeout": 15, "pool_recycle": 900}
+        if hosted
+        else {}
+    ),
 )
 if engine.dialect.name == "postgresql":
     engine = engine.execution_options(schema_translate_map={None: "lyor_demo"})

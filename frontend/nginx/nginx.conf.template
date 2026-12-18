@@ -1,0 +1,49 @@
+load_module /usr/lib/nginx/modules/ngx_http_js_module.so;
+pid /tmp/nginx.pid;
+worker_processes 1;
+error_log /dev/stderr warn;
+events { worker_connections 1024; }
+http {
+    include /etc/nginx/mime.types;
+    js_import identity from /etc/nginx/identity.js;
+    client_body_temp_path /tmp/body;
+    proxy_temp_path /tmp/proxy;
+    fastcgi_temp_path /tmp/fastcgi;
+    uwsgi_temp_path /tmp/uwsgi;
+    scgi_temp_path /tmp/scgi;
+    access_log /dev/stdout;
+    server_tokens off;
+    server {
+        listen ${PORT};
+        root /usr/share/nginx/html;
+        add_header X-Content-Type-Options nosniff always;
+        location = /healthz { return 200 'ok'; }
+        location = /_metadata {
+            internal;
+            proxy_method GET;
+            proxy_pass_request_headers off;
+            proxy_pass_request_body off;
+            proxy_set_header Content-Length "";
+            proxy_set_header Host metadata.google.internal;
+            proxy_set_header Metadata-Flavor Google;
+            proxy_pass http://169.254.169.254/computeMetadata/v1/instance/service-accounts/default/identity?audience=https://${API_HOST};
+        }
+        location = /_authorize {
+            internal;
+            js_content identity.authorize;
+        }
+        location /api/ {
+            auth_request /_authorize;
+            auth_request_set $service_token $sent_http_x_service_token;
+            proxy_set_header X-Serverless-Authorization $service_token;
+            proxy_set_header Authorization $http_authorization;
+            proxy_set_header Host ${API_HOST};
+            proxy_ssl_server_name on;
+            proxy_ssl_verify on;
+            proxy_ssl_trusted_certificate /etc/ssl/certs/ca-certificates.crt;
+            proxy_read_timeout 125s;
+            proxy_pass https://${API_HOST};
+        }
+        location / { try_files $uri /index.html; }
+    }
+}

@@ -12,12 +12,21 @@ from pydantic import AwareDatetime, BaseModel, Field
 from sqlalchemy import select
 
 import db as d
+import hosted
 from domain import roster, SOP, apply, board, defect, process, refresh, validate
 from provider import Event, provider
 
 
 @asynccontextmanager
 async def lifespan(app):
+    if d.hosted:
+        hosted.validate()
+        shutdown = hosted.start_worker(run)
+        try:
+            yield
+        finally:
+            shutdown()
+        return
     d.initialize()
     with d.engine.begin() as c:
         for hotel in d.rows(c, d.hotels):
@@ -26,14 +35,26 @@ async def lifespan(app):
     yield
 
 
-app = FastAPI(lifespan=lifespan)
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=[os.getenv("FRONTEND_ORIGIN", "http://localhost:5173")],
-    allow_headers=["*"],
-    allow_methods=["GET", "POST"],
+app = FastAPI(
+    lifespan=lifespan,
+    docs_url=None if d.hosted else "/docs",
+    redoc_url=None if d.hosted else "/redoc",
 )
-local = os.getenv("LOCAL_DEMO", "false").lower() == "true"
+
+
+@app.get("/healthz")
+def health():
+    return {"status": "ok"}
+
+
+if not d.hosted:
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=[os.getenv("FRONTEND_ORIGIN", "http://localhost:5173")],
+        allow_headers=["*"],
+        allow_methods=["GET", "POST"],
+    )
+local = not d.hosted and os.getenv("LOCAL_DEMO", "false").lower() == "true"
 
 
 if local:
@@ -71,7 +92,13 @@ def identity(c, auth):
             headers={"Authorization": auth, "apikey": os.environ["SUPABASE_ANON_KEY"]},
         )
         require(res.is_success)
-        u = d.one(c, d.users, auth_id=res.json()["id"])
+        uid = res.json()["id"]
+        if d.hosted:
+            sender = hosted.role_map().get(uid)
+            require(sender, "Account is not assigned to Lyor")
+            u = d.one(c, d.users, sender=sender)
+        else:
+            u = d.one(c, d.users, auth_id=uid)
     require(u)
     return u
 
@@ -377,7 +404,11 @@ def run(mid):
     except Exception as exc:
         logging.warning("Message %s extraction failed (%s)", mid, type(exc).__name__)
         with d.engine.begin() as c:
-            d.update(c, d.messages, mid, state="FAILED")
+            c.execute(
+                d.messages.update()
+                .where(d.messages.c.id == mid, d.messages.c.state == "PENDING")
+                .values(state="FAILED")
+            )
 
 
 def receive(c, h, f, bg):
@@ -401,7 +432,7 @@ def receive(c, h, f, bg):
         state="PENDING",
         received=d.now(),
     )
-    bg.add_task(run, mid)
+    bg.add_task(hosted.wake.set) if d.hosted else bg.add_task(run, mid)
     return {"id": mid, "duplicate": False}
 
 
@@ -459,7 +490,7 @@ def retry(h: int, mid: int, bg: BackgroundTasks, authorization: str = Header()):
         m = d.one(c, d.messages, id=mid)
         require(m and m.hotel == h and m.state in ("PENDING", "FAILED"))
         d.update(c, d.messages, mid, state="PENDING")
-        bg.add_task(run, mid)
+        bg.add_task(hosted.wake.set) if d.hosted else bg.add_task(run, mid)
     return {"id": mid}
 
 

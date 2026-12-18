@@ -1,0 +1,11 @@
+steps:
+  - id: api
+    name: gcr.io/cloud-builders/docker
+    args: [build, -f, backend/Dockerfile, -t, '${_REPO}/api:$BUILD_ID', .]
+  - id: web
+    waitFor: ['-']
+    name: gcr.io/cloud-builders/docker
+    args: [build, -f, frontend/Dockerfile, -t, '${_REPO}/web:$BUILD_ID', .]
+images:
+  - '${_REPO}/api:$BUILD_ID'
+  - '${_REPO}/web:$BUILD_ID'

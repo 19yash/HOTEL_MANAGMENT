@@ -1,4 +1,6 @@
 # Lyor
+
+[Cloud Run configuration and deployment](deploy/README.md)
 Fictional hotel opening on 9 February 2027. Start in the repository root using two terminals.
 
 ```sh
@@ -35,7 +37,7 @@ flowchart LR
 ## Deployment preparation
 Use a dedicated demo PostgreSQL database with a private schema outside exposed Data API schemas. Set DATABASE_URL, LOCAL_DEMO=false, FRONTEND_ORIGIN, SUPABASE_URL, SUPABASE_ANON_KEY and the three Supabase Auth user UUIDs before the first seed. Use the public anon key only. Serve FastAPI from backend with the repository data directory included. Build frontend with VITE_API_URL set to the API origin. Local role selection is unauthenticated and restricted to loopback. Never expose local demo mode publicly.
 
-The first build uses SQLAlchemy create_all for fresh databases. Checklist items are illustrative. The demo advances checklist event time from the latest room evidence on the fictional opening day. Bookings and turnover are outside scope. Provider delivery signatures, durable workers, automated schema upgrades and live deployment remain follow-up work.
+The first build uses SQLAlchemy create_all for fresh databases. Checklist items are illustrative. The demo advances checklist event time from the latest room evidence on the fictional opening day. Bookings and turnover are outside scope. Provider delivery signatures and automated schema upgrades remain follow-up work. See deploy/README.md for the hosted worker and Cloud Run setup.
 
 ## Hosted database with local preview
 

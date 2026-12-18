@@ -5,6 +5,10 @@
   },
   "variable": [
     {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8134"
+    },
+    {
       "key": "webhook_secret",
       "value": ""
     },
@@ -22,7 +26,7 @@
       "name": "Block 301",
       "request": {
         "method": "POST",
-        "url": "http://127.0.0.1:8134/api/webhooks/site-messages",
+        "url": "{{base_url}}/api/webhooks/site-messages",
         "header": [
           {
             "key": "Content-Type",
@@ -55,7 +59,7 @@
       "name": "Unauthorized release",
       "request": {
         "method": "POST",
-        "url": "http://127.0.0.1:8134/api/webhooks/site-messages",
+        "url": "{{base_url}}/api/webhooks/site-messages",
         "header": [
           {
             "key": "Content-Type",
@@ -88,7 +92,7 @@
       "name": "Propose authorized release",
       "request": {
         "method": "POST",
-        "url": "http://127.0.0.1:8134/api/webhooks/site-messages",
+        "url": "{{base_url}}/api/webhooks/site-messages",
         "header": [
           {
             "key": "Content-Type",
@@ -121,7 +125,7 @@
       "name": "Kit manager confirms full kit for 304",
       "request": {
         "method": "POST",
-        "url": "http://127.0.0.1:8134/api/webhooks/site-messages",
+        "url": "{{base_url}}/api/webhooks/site-messages",
         "header": [
           {
             "key": "Content-Type",
@@ -154,7 +158,7 @@
       "name": "Wrong role attempts QA confirmation",
       "request": {
         "method": "POST",
-        "url": "http://127.0.0.1:8134/api/webhooks/site-messages",
+        "url": "{{base_url}}/api/webhooks/site-messages",
         "header": [
           {
             "key": "Content-Type",
@@ -187,7 +191,7 @@
       "name": "QA confirms successful inspection",
       "request": {
         "method": "POST",
-        "url": "http://127.0.0.1:8134/api/webhooks/site-messages",
+        "url": "{{base_url}}/api/webhooks/site-messages",
         "header": [
           {
             "key": "Content-Type",

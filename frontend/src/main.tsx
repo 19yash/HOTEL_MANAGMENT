@@ -84,6 +84,7 @@ const client = new QueryClient({
 });
 const root = createRoot(document.getElementById("root")!);
 const base = import.meta.env.VITE_API_URL || "";
+const sessionKey = "lyor.session";
 let token = "";
 async function api<T>(path: string, data?: unknown): Promise<T> {
   const res = await fetch(base + "/api/" + path, {
@@ -186,7 +187,36 @@ function Login() {
   const [signing, setSigning] = useState(false);
   const [account, set] = useState("");
   const [error, err] = useState("");
-  function enter(s: string) {
+  const cfg = config.data;
+  const scope = cfg?.demo ? "demo" : cfg?.url;
+  useEffect(() => {
+    if (!scope) return;
+    const saved = sessionStorage.getItem(sessionKey);
+    if (!saved) return;
+    try {
+      const session = JSON.parse(saved);
+      if (
+        session.scope === scope &&
+        typeof session.token === "string" &&
+        session.token.startsWith(cfg?.demo ? "Demo " : "Bearer ") &&
+        (cfg?.demo || session.expiresAt > Date.now())
+      ) {
+        token = session.token;
+        set(token);
+        return;
+      }
+    } catch {
+      // Discard malformed session data.
+    }
+    sessionStorage.removeItem(sessionKey);
+  }, [scope, cfg?.demo]);
+  function enter(s: string, expiresAt?: number) {
+    if (s)
+      sessionStorage.setItem(
+        sessionKey,
+        JSON.stringify({ scope, token: s, expiresAt }),
+      );
+    else sessionStorage.removeItem(sessionKey);
     token = s;
     set(s);
   }
@@ -199,7 +229,6 @@ function Login() {
         }}
       />
     );
-  const cfg = config.data;
   return (
     <main className="login">
       <h1>◈ Lyor</h1>
@@ -237,7 +266,13 @@ function Login() {
                     },
                   );
                   if (!res.ok) throw Error();
-                  enter("Bearer " + (await res.json()).access_token);
+                  const session = await res.json();
+                  enter(
+                    "Bearer " + session.access_token,
+                    session.expires_at
+                      ? session.expires_at * 1000
+                      : Date.now() + session.expires_in * 1000,
+                  );
                 } catch {
                   err("Sign-in failed");
                 } finally {
