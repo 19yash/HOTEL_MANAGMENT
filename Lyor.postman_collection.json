@@ -1,0 +1,220 @@
+{
+  "info": {
+    "name": "Lyor site updates",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "webhook_secret",
+      "value": ""
+    },
+    {
+      "key": "qa_sender_id",
+      "value": ""
+    },
+    {
+      "key": "kit_sender_id",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Block 301",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8134/api/webhooks/site-messages",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Webhook-Secret",
+            "value": "{{webhook_secret}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"hotel_id\": \"hotel_001\",\n  \"sender_external_id\": \"{{qa_sender_id}}\",\n  \"message\": \"Room 301 door lock failed. Blocking guest handover. Issue L301.\",\n  \"external_message_id\": \"site-update-0\",\n  \"occurred_at\": \"2027-02-09T16:00:00+05:30\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Accepted\", () => pm.response.to.have.status(202));",
+              "pm.test(\"Message tracked\", () => pm.expect(pm.response.json().id).to.be.a(\"number\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Unauthorized release",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8134/api/webhooks/site-messages",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Webhook-Secret",
+            "value": "{{webhook_secret}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"hotel_id\": \"hotel_001\",\n  \"sender_external_id\": \"ajay_001\",\n  \"message\": \"I release issue L301 for room 301.\",\n  \"external_message_id\": \"site-update-1\",\n  \"occurred_at\": \"2027-02-09T16:01:00+05:30\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Accepted\", () => pm.response.to.have.status(202));",
+              "pm.test(\"Message tracked\", () => pm.expect(pm.response.json().id).to.be.a(\"number\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Propose authorized release",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8134/api/webhooks/site-messages",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Webhook-Secret",
+            "value": "{{webhook_secret}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"hotel_id\": \"hotel_001\",\n  \"sender_external_id\": \"{{qa_sender_id}}\",\n  \"message\": \"I verified the door lock in room 301 and release issue L301.\",\n  \"external_message_id\": \"site-update-2\",\n  \"occurred_at\": \"2027-02-09T16:02:00+05:30\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Accepted\", () => pm.response.to.have.status(202));",
+              "pm.test(\"Message tracked\", () => pm.expect(pm.response.json().id).to.be.a(\"number\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Kit manager confirms full kit for 304",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8134/api/webhooks/site-messages",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Webhook-Secret",
+            "value": "{{webhook_secret}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"hotel_id\": \"hotel_001\",\n  \"sender_external_id\": \"{{kit_sender_id}}\",\n  \"external_message_id\": \"site-update-3\",\n  \"message\": \"I confirm receipt on site of the complete room kit for room 304, including the bedside lamp.\",\n  \"occurred_at\": \"2027-02-09T16:03:00+05:30\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Accepted\", () => pm.response.to.have.status(202));",
+              "pm.test(\"Message tracked\", () => pm.expect(pm.response.json().id).to.be.a(\"number\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Wrong role attempts QA confirmation",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8134/api/webhooks/site-messages",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Webhook-Secret",
+            "value": "{{webhook_secret}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"hotel_id\": \"hotel_001\",\n  \"sender_external_id\": \"{{kit_sender_id}}\",\n  \"external_message_id\": \"site-update-4\",\n  \"message\": \"Room 302 QA inspection passed.\",\n  \"occurred_at\": \"2027-02-09T16:04:00+05:30\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Accepted\", () => pm.response.to.have.status(202));",
+              "pm.test(\"Message tracked\", () => pm.expect(pm.response.json().id).to.be.a(\"number\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "QA confirms successful inspection",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8134/api/webhooks/site-messages",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Webhook-Secret",
+            "value": "{{webhook_secret}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"hotel_id\": \"hotel_001\",\n  \"sender_external_id\": \"{{qa_sender_id}}\",\n  \"external_message_id\": \"site-update-5\",\n  \"message\": \"Room 303 QA inspection has passed.\",\n  \"occurred_at\": \"2027-02-09T16:05:00+05:30\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Accepted\", () => pm.response.to.have.status(202));",
+              "pm.test(\"Message tracked\", () => pm.expect(pm.response.json().id).to.be.a(\"number\"));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

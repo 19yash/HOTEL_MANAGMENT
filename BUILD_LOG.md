@@ -1,0 +1,6 @@
+# Lyor build
+Started at 15:02 UTC on the workspace clock. Codex is implementing the operational rules, API, dashboard and tests. Model integration uses a configurable compatible endpoint. No live inference measured yet.
+
+The local dashboard was verified in the browser by 15:08 UTC, about six minutes from setup by the workspace clock. Initial implementation and verification took about seven minutes. Codex implemented sender role checks and stale approval handling. The first test run caught an event ordering bug with the fictional date. After the fix 13 tests passed, including mocked Gemini and custom endpoint routing. The TypeScript and Vite production build passed. No live model call, external deployment or measured AI spend yet.
+
+Hosted demo update. Seeded the private lyor_demo schema on PostgreSQL. Verified Auth settings with the project publishable key. Tested Gemini 3.1 Flash-Lite on the webhook with synthetic messages. An omitted issue reference initially prevented release. Recovered the explicit code from the test message, logged the correction, added a deterministic fallback and verified a fresh authorized approval. Available rooms returned to 301, 303 and 305. Fifteen automated tests passed. No billing data retrieved.

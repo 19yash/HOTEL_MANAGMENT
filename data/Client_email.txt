@@ -1,0 +1,9 @@
+From: Anika | Hotel opening team
+To: Lyor site team
+09 Feb 2027, 13:00 IST | Tonight's handover
+
+Please send the room numbers we can give to guests. Front desk will issue keys on the strength of this list. For each room you keep back, tell us what someone needs to do to release it.
+
+Use the rooms marked "tonight" on our register. We accept a room once its latest QA inspection is a pass, Meera in site stores has confirmed receipt of the full kit for that room, and there are no open blocking defects. Minor cosmetic observations can go on the punch list. Dev, our QA lead, can release a blocking defect. The site chat is an accepted channel for Dev and Meera to record updates. If someone posts a correction, use the event times. All times are IST on 9 Feb unless specified.
+
+Anika

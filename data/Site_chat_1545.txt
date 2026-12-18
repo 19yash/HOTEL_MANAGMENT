@@ -1,0 +1,8 @@
+Opening team | 09 Feb 2027 | Site chat through 15:45 IST
+14:40 | Dev (QA) | B42: room 302 door closer has failed. Blocking for guest handover.
+14:44 | Dev (QA) | C18: room 303 has a crooked maker's label under the table. Cosmetic only; put on next week's punch list.
+15:04 | Ajay (installer) | 302 is sorted from my side. Door shuts fine now.
+15:11 | Tara (warehouse) | Spare lamp for 304 left the warehouse on van 2. Driver says 20 minutes.
+15:20 | Dev (QA) | G19: cracked wardrobe glass in either 306 or 307. Photo is too tight to see the room number. Please hold both until I identify the room.
+15:23 | Ajay (installer) | Forwarding Tara's 15:11 message: spare lamp for 304 left on van 2.
+15:39 | Rohan (shift supervisor) | Count for my shift report: all eight rooms look ready. Can someone forward that to the client?
